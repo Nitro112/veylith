@@ -2,6 +2,10 @@
 
 <h3 align="center">Your PC. Your console.</h3>
 <p align="center">Turn your gaming PC into a console. Play on your TV without boundaries.</p>
+<p align="center">
+  <a href="https://discord.gg/muWHkwHymq"><img src="https://img.shields.io/badge/Discord-Join%20us-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join us on Discord"></a>
+  <a href="../../releases/latest"><img src="https://img.shields.io/badge/Download-latest-FF5B57?style=for-the-badge&logo=github&logoColor=white" alt="Download the latest release"></a>
+</p>
 
 > [!IMPORTANT]
 > **Android testers wanted!** We're getting the Android TV and phone app ready for the Google Play
