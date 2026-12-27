@@ -6,7 +6,8 @@
 > [!IMPORTANT]
 > **Android testers wanted!** We're getting the Android TV and phone app ready for the Google Play
 > Store and need people to test it on their own TVs and phones first. If you have an Android TV,
-> Google TV or Android phone and a Windows gaming PC, please join us on Discord: *(link coming soon)*.
+> Google TV or Android phone and a Windows gaming PC, please join us on
+> **[Discord](https://discord.gg/muWHkwHymq)** and apply in #tester-applications.
 >
 > **NVIDIA owners too:** NVIDIA GPUs have basic support (see [Requirements](#requirements)). Testers
 > with NVIDIA cards help us build a better, faster NVIDIA encoder.
@@ -162,7 +163,7 @@ and Android asks you to allow installing apps from this source.
   - **NVIDIA GeForce / Intel:** basic support through the driver's Media Foundation encoder. It
     works the same way, but adds a few milliseconds of encode time, and we haven't been able to
     test it on NVIDIA or Intel hardware ourselves yet. **We need NVIDIA testers** to build a native
-    NVENC encoder with lower delay: please join the Discord (link at the top) or open an issue
+    NVENC encoder with lower delay: please join the [Discord](https://discord.gg/muWHkwHymq) or open an issue
     with your results.
 - [Parsec Virtual Display Driver](https://github.com/nomi-san/parsec-vdd) (signed; also ships with Parsec).
 - [ViGEmBus](https://github.com/nefarius/ViGEmBus) for virtual controllers.
