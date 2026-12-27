@@ -297,8 +297,7 @@ A working prototype, tested end to end on an AMD RDNA2 GPU with a MediaTek-based
 Android phone. NVIDIA and Intel GPUs and other TVs need testers; see [Contributing](CONTRIBUTING.md).
 
 Documents: [PROTOCOL.md](PROTOCOL.md) · [SECURITY.md](SECURITY.md) ·
-[CONTRIBUTING.md](CONTRIBUTING.md) · [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) ·
-[client/android-tv/README.md](client/android-tv/README.md) · [client/windows/README.md](client/windows/README.md)
+[CONTRIBUTING.md](CONTRIBUTING.md) · [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)
 
 ## License
 
