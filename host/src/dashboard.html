@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Veylith</title>
+<style>
+  :root {
+    --bg: #0d0f13; --panel: #15181e; --panel2: #1b1f27; --line: #262b35;
+    --text: #e8eaef; --muted: #8b93a3; --faint: #5d6575;
+    --accent: #ff5b57; --accent2: #ff8a5c; --ok: #3ccf91; --warn: #f2b84b;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; user-select: none; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  /* Scrollbars hidden everywhere; wheel, touchpad and keyboard still scroll. */
+  * { scrollbar-width: none; }
+  ::-webkit-scrollbar { display: none; }
+  input, select { font: inherit; color: var(--text); }
+  .app { display: grid; grid-template-columns: 220px 1fr; height: 100%; }
+
+  /* sidebar */
+  nav { background: #0a0c10; border-right: 1px solid var(--line); padding: 22px 14px; display: flex; flex-direction: column; gap: 4px; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 10px 22px; font-weight: 700; font-size: 16px; letter-spacing: .2px; }
+  .brand .logo { width: 30px; height: 30px; display: block; }
+  .navbtn { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; border: 0; background: none;
+    color: var(--muted); text-align: left; font-weight: 500; }
+  .navbtn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .navbtn:hover { background: var(--panel); color: var(--text); }
+  .navbtn.active { background: var(--panel2); color: var(--text); box-shadow: inset 3px 0 0 var(--accent); }
+  .navfoot { margin-top: auto; padding: 12px; border-radius: 12px; background: var(--panel); font-size: 12px; color: var(--muted); }
+  .navfoot b { color: var(--text); font-weight: 600; display: block; font-size: 13px; }
+
+  main { overflow: auto; padding: 28px 34px 40px; }
+  h1 { font-size: 24px; margin: 0 0 4px; font-weight: 650; letter-spacing: -.2px; }
+  .sub { color: var(--muted); margin: 0 0 22px; }
+  .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin: 26px 0 12px; font-weight: 600; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+  .pill { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 99px; font-size: 12px; font-weight: 600;
+    background: var(--panel2); color: var(--muted); }
+  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
+  .pill.live { color: var(--ok); } .pill.live::before { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .pill.busy { color: var(--warn); } .pill.busy::before { background: var(--warn); }
+  .btn { border: 1px solid var(--line); background: var(--panel2); padding: 8px 16px; border-radius: 10px; font-weight: 600; }
+  .btn:hover { border-color: #3a4150; }
+  .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: 0; color: #fff; }
+  .btn.danger { color: #ff7b78; }
+  .btn.danger:hover { background: rgba(255, 91, 87, .12); border-color: rgba(255, 91, 87, .4); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .grow { flex: 1; }
+  .view { display: none; } .view.active { display: block; }
+
+  /* home */
+  .now { position: relative; overflow: hidden; min-height: 250px; padding: 26px; display: flex; flex-direction: column; }
+  .now .bgimg { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: .35; }
+  .now .bgimg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--panel) 25%, rgba(21,24,30,.55) 70%, rgba(21,24,30,.2)); }
+  .now > * { position: relative; }
+  .now .title { font-size: 30px; font-weight: 700; margin: 10px 0 2px; letter-spacing: -.4px; }
+  .now .meta { color: var(--muted); }
+  .stats { display: grid; grid-template-columns: repeat(5, minmax(110px, 1fr)); gap: 12px; margin-top: auto; padding-top: 22px; }
+  .stat { background: rgba(13,15,19,.65); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; backdrop-filter: blur(6px); }
+  .stat .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .v small { font-size: 12px; color: var(--muted); font-weight: 500; margin-left: 3px; }
+  .stat .k { font-size: 12px; color: var(--muted); }
+  .idle-msg { color: var(--muted); margin-top: 6px; max-width: 520px; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 22px; margin-top: 16px; }
+  .info { padding: 18px 20px; }
+  .info dl { display: grid; grid-template-columns: 96px 1fr; gap: 8px 12px; margin: 0; }
+  .info dd { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .info dt { color: var(--muted); } .info dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+  .recent { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+  .recent .cover { width: 96px; flex: none; }
+
+  .pinbar { display: none; margin-bottom: 18px; padding: 18px 22px; border-radius: var(--radius);
+    background: linear-gradient(135deg, rgba(255,91,87,.18), rgba(255,138,92,.08)); border: 1px solid rgba(255,91,87,.45); }
+  .pinbar.show { display: flex; }
+  .pinbar .pin { font-size: 38px; font-weight: 800; letter-spacing: 10px; font-variant-numeric: tabular-nums; margin-left: auto; }
+
+  /* library */
+  .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; }
+  .search { flex: 1; max-width: 360px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 14px; outline: none; }
+  .search:focus { border-color: #3d4554; }
+  .toggle { display: flex; align-items: center; gap: 8px; color: var(--muted); cursor: pointer; }
+  .toggle input { accent-color: var(--accent); width: 16px; height: 16px; }
+  .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; }
+  .game { position: relative; }
+  .cover { aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; background: var(--panel2) center / cover no-repeat;
+    border: 1px solid var(--line); display: grid; place-items: center; text-align: center; padding: 10px; color: var(--muted); font-weight: 600;
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s; }
+  .game:hover .cover { transform: translateY(-3px); box-shadow: 0 14px 28px rgba(0,0,0,.45); border-color: #3a4150; }
+  .game .name { margin-top: 8px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .game .src { font-size: 12px; color: var(--faint); text-transform: capitalize; }
+  .game.hidden .cover { opacity: .35; filter: grayscale(.8); }
+  .badge { position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: rgba(0,0,0,.7); color: var(--muted); }
+  .actions { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; opacity: 0; transition: opacity .15s; }
+  .game:hover .actions { opacity: 1; }
+  .icon-btn { width: 30px; height: 30px; border-radius: 8px; border: 0; background: rgba(10,12,16,.82); display: grid; place-items: center; color: var(--text); }
+  .icon-btn:hover { background: var(--accent); }
+  .icon-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pcwrap { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--text); font-weight: 600; }
+  .pcwrap svg.pc { width: 56px; height: 56px; }
+  .add { aspect-ratio: 2 / 3; border-radius: 12px; border: 1.5px dashed #343a46; background: none; display: grid; place-items: center; color: var(--muted); width: 100%; }
+  .add:hover { border-color: var(--accent); color: var(--text); }
+  .add span { display: block; font-size: 34px; line-height: 1; font-weight: 300; }
+
+  /* devices + settings */
+  .list { display: flex; flex-direction: column; gap: 10px; max-width: 780px; }
+  .device { padding: 16px 20px; display: flex; align-items: center; gap: 16px; }
+  .device .ico { width: 42px; height: 42px; border-radius: 11px; background: var(--panel2); display: grid; place-items: center; }
+  .device .ico svg { width: 22px; height: 22px; stroke: var(--muted); fill: none; stroke-width: 1.7; }
+  .device .n { font-weight: 650; } .device .d { color: var(--muted); font-size: 12px; }
+  .empty { color: var(--muted); padding: 26px; text-align: center; }
+  .form { max-width: 620px; padding: 22px 24px; display: flex; flex-direction: column; gap: 18px; }
+  .field label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .field .hint { color: var(--muted); font-size: 12px; margin-top: 5px; }
+  .input { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; outline: none; }
+  .input:focus { border-color: #444c5c; }
+  .seg { display: inline-flex; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .seg button { border: 0; background: none; padding: 6px 16px; border-radius: 8px; color: var(--muted); font-weight: 600; }
+  .seg button.on { background: var(--panel2); color: var(--text); }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+
+  /* modal + toast */
+  .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; z-index: 10; }
+  .scrim.show { display: flex; }
+  .modal { width: 620px; max-width: calc(100% - 40px); }
+  .modal h2 { margin: 0; font-size: 18px; }
+  .pick { display: flex; gap: 8px; }
+  .toast { position: fixed; right: 24px; bottom: 24px; padding: 12px 18px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line);
+    box-shadow: 0 10px 30px rgba(0,0,0,.5); transform: translateY(20px); opacity: 0; transition: all .2s; z-index: 20; max-width: 460px; }
+  .toast.show { transform: none; opacity: 1; } .toast.err { border-color: rgba(255,91,87,.6); }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav>
+    <div class="brand"><svg class="logo" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="22" fill="#15181E"/>   <path d="M27,28 L48,70" stroke="#FF8A5C" stroke-width="13" stroke-linecap="round" fill="none"/>   <path d="M69,28 L48,70" stroke="#FF5B57" stroke-width="13" stroke-linecap="round" fill="none"/>   <circle cx="80" cy="15" r="5.5" fill="#FFC29A"/></svg>Veylith</div>
+    <button class="navbtn active" data-view="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/></svg>Home</button>
+    <button class="navbtn" data-view="library"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Library</button>
+    <button class="navbtn" data-view="devices"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Devices</button>
+    <button class="navbtn" data-view="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+    <div class="navfoot"><b id="foot-host">Host</b><span id="foot-state">Starting…</span></div>
+  </nav>
+
+  <main>
+    <div class="pinbar" id="pinbar">
+      <div><div style="font-weight:700;font-size:16px">Pairing request</div>
+        <div class="sub" style="margin:2px 0 0">Enter this PIN on <b id="pin-device">the TV</b>. Ignore it if you did not start pairing.</div></div>
+      <div class="pin" id="pin">------</div>
+    </div>
+
+    <section class="view active" id="view-home">
+      <div class="row"><h1 class="grow">Home</h1><span class="pill" id="state-pill">Idle</span></div>
+      <p class="sub">Games run on a virtual display and stream to your TV. Your monitors are never used.</p>
+      <div class="card now" id="now">
+        <div class="bgimg" id="now-bg"></div>
+        <div class="row"><span class="section-title" style="margin:0">Now playing</span></div>
+        <div class="title" id="now-title">Nothing running</div>
+        <div class="meta" id="now-meta"></div>
+        <div class="idle-msg" id="now-idle">Pick a game in the Veylith app on your TV. Everything below fills in live while it streams.</div>
+        <div class="stats" id="now-stats" style="display:none">
+          <div class="stat"><div class="v" id="s-fps">–</div><div class="k">Frames / s</div></div>
+          <div class="stat"><div class="v" id="s-mbps">–</div><div class="k">Bitrate</div></div>
+          <div class="stat"><div class="v" id="s-enc">–</div><div class="k">Encode p50 / p99</div></div>
+          <div class="stat"><div class="v" id="s-res">–</div><div class="k">Video</div></div>
+          <div class="stat"><div class="v" id="s-pads">–</div><div class="k">Controllers</div></div>
+        </div>
+        <div id="client-stats" style="display:none">
+          <div class="section-title" style="margin:18px 0 0" id="c-title">On the TV</div>
+          <div class="stats" style="padding-top:10px">
+            <div class="stat"><div class="v" id="c-fps">–</div><div class="k">Shown / s</div></div>
+            <div class="stat"><div class="v" id="c-rtt">–</div><div class="k">Network round trip</div></div>
+            <div class="stat"><div class="v" id="c-dec">–</div><div class="k" id="c-dec-k">Decode avg / max</div></div>
+            <div class="stat"><div class="v" id="c-lost">–</div><div class="k">Lost frames (2 s)</div></div>
+            <div class="stat"><div class="v" id="c-audio">–</div><div class="k">Audio buffer</div></div>
+          </div>
+        </div>
+        <div class="row" style="margin-top:16px;display:none" id="now-actions"><button class="btn danger" id="stop-btn">Stop game</button></div>
+      </div>
+      <div class="grid2">
+        <div>
+          <div class="section-title">Recently played</div>
+          <div class="recent" id="recent"></div>
+        </div>
+        <div>
+          <div class="section-title">This PC</div>
+          <div class="card info"><dl>
+            <dt>Name</dt><dd id="i-name">–</dd>
+            <dt>Port</dt><dd id="i-port">–</dd>
+            <dt>Host key</dt><dd class="mono" id="i-fp">–</dd>
+            <dt>Paired TVs</dt><dd id="i-devices">–</dd>
+            <dt>Codec</dt><dd id="i-codec">–</dd>
+          </dl></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-library">
+      <h1>Library</h1>
+      <p class="sub">Steam games are found automatically. Add any other game by choosing its program.</p>
+      <div class="toolbar">
+        <input class="search" id="search" placeholder="Search games">
+        <label class="toggle"><input type="checkbox" id="show-hidden"> Show hidden</label>
+        <span class="grow"></span>
+        <button class="btn primary" id="add-btn">+ Add game</button>
+      </div>
+      <div class="games" id="games"></div>
+    </section>
+
+    <section class="view" id="view-devices">
+      <h1>Devices</h1>
+      <p class="sub">TVs paired with this PC. Removing one disconnects it at once and it has to pair again with a new PIN.</p>
+      <div class="list" id="devices"></div>
+    </section>
+
+    <section class="view" id="view-settings">
+      <h1>Settings</h1>
+      <p class="sub">Changes apply to the next game you start.</p>
+      <div class="card form">
+        <div class="field"><label>Video codec</label>
+          <div class="seg" id="codec"><button data-v="auto">Automatic</button><button data-v="hevc">HEVC</button><button data-v="h264">H.264</button></div>
+          <div class="hint">Automatic uses HEVC when the TV has a hardware HEVC decoder (better quality at the same bitrate).</div></div>
+        <div class="field"><label>Highest bitrate a TV may ask for: <span id="cap-v">–</span> Mbit/s</label>
+          <input type="range" id="cap" min="5" max="150" step="5">
+          <div class="hint">The TV chooses its bitrate in its own settings; this is the upper limit.</div></div>
+        <div class="field"><label>Send pacing (Mbit/s)</label>
+          <input class="input" id="pace" type="number" min="0" max="1000" step="5" style="max-width:160px">
+          <div class="hint">Spreads each frame's packets so they fit slower network links (your TV's port is 100 Mbit/s). 0 turns it off. Default 80.</div></div>
+        <div class="field"><label>Error correction</label>
+          <select class="input" id="fec" style="max-width:220px">
+            <option value="0">Off</option><option value="5">5 %</option><option value="10">10 % (default)</option><option value="20">20 %</option>
+          </select>
+          <div class="hint">Sends a little extra data so the TV can repair lost packets instead of freezing for a moment. Higher helps on weak Wi-Fi.</div></div>
+        <div class="field"><label>Audio</label>
+          <select class="input" id="audio-codec" style="max-width:220px">
+            <option value="pcm">Uncompressed (default, ~1.5 Mbit/s)</option><option value="opus">Opus (~0.13 Mbit/s, for weak Wi-Fi)</option>
+          </select>
+          <div class="hint">Opus saves bandwidth on weak connections. Older TV apps always get uncompressed sound.</div></div>
+        <div class="field"><label>Frame pacing</label>
+          <select class="input" id="frame-pacing" style="max-width:220px">
+            <option value="grid">Fixed grid (default)</option><option value="event">Event-driven</option>
+          </select>
+          <div class="hint">Event-driven sends each new frame as soon as it is ready. It can lower delay when this PC's main monitor runs at 60 Hz; with a faster monitor both behave the same.</div></div>
+        <div class="row"><span class="grow"></span><button class="btn primary" id="save-settings">Save</button></div>
+      </div>
+      <div class="card form" style="margin-top:16px">
+        <label class="toggle" style="color:var(--text);font-weight:600"><input type="checkbox" id="autostart"> Start Veylith when I sign in to Windows</label>
+        <div class="hint" style="margin-top:-10px;color:var(--muted);font-size:12px">Runs in the notification area so the TV can always find this PC. Takes effect immediately.</div>
+      </div>
+      <div class="card form" style="margin-top:16px">
+        <label class="toggle" style="color:var(--text);font-weight:600"><input type="checkbox" id="desktop"> Show "Desktop" in the library</label>
+        <div class="hint" style="margin-top:-10px;color:var(--muted);font-size:12px">Streams this PC's main monitor as it is, with all its sound. Anything on that screen is visible on the TV, so leave this off if others use your paired devices. Takes effect immediately.</div>
+      </div>
+      <div class="card form" style="margin-top:16px">
+        <label class="toggle" style="color:var(--text);font-weight:600"><input type="checkbox" id="game-input"> Keyboard and mouse in games</label>
+        <div class="hint" style="margin-top:-10px;color:var(--muted);font-size:12px">Lets paired devices (like the PC client) use their keyboard and mouse in games. The mouse stays on the game's screen. Applies from the next game you start.</div>
+      </div>
+      <div class="card form" style="margin-top:16px">
+        <label class="toggle" style="color:var(--text);font-weight:600"><input type="checkbox" id="remote-power"> Shut down from paired devices</label>
+        <div class="hint" style="margin-top:-10px;color:var(--muted);font-size:12px">Lets paired devices shut down, restart or put this PC to sleep (click the PC's name in their library). Off by default. Unsaved work in other apps can hold a shutdown on this screen. Takes effect immediately.</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="scrim" id="add-scrim">
+  <div class="card form modal">
+    <h2 id="g-heading">Add a game</h2>
+    <div class="manual-only">
+    <div class="field"><label>Program</label>
+      <div class="pick"><input class="input" id="g-exe" placeholder="C:\Games\MyGame\MyGame.exe"><button class="btn" id="g-exe-pick">Browse…</button></div>
+      <div class="hint">The game's .exe (or its launcher).</div></div>
+    </div>
+    <div class="field"><label>Title</label><input class="input" id="g-title" placeholder="My Game">
+      <div class="hint" id="g-title-hint" style="display:none">Leave empty to use the detected name.</div></div>
+    <div class="manual-only">
+    <div class="field"><label>Launch options <span style="color:var(--faint);font-weight:400">(optional)</span></label>
+      <input class="input" id="g-args" placeholder="-windowed"></div>
+    <div class="field"><label>Start in <span style="color:var(--faint);font-weight:400">(optional)</span></label>
+      <input class="input" id="g-workdir" placeholder="Folder of the program">
+      <div class="hint">Working folder, like "Start in" in a Steam or Windows shortcut.</div></div>
+    <div class="field"><label>Game folder</label><input class="input" id="g-match" placeholder="C:\Games\MyGame">
+      <div class="hint">Programs in this folder are the game: their windows go to the TV, their sound is streamed and they are closed when you stop. Must be the game's own folder (for a script or launcher, the folder of the real game).</div></div>
+    </div>
+    <div class="field"><label>Cover image <span style="color:var(--faint);font-weight:400">(optional, portrait)</span></label>
+      <div class="pick"><input class="input" id="g-cover" placeholder="No image"><button class="btn" id="g-cover-pick">Browse…</button></div></div>
+    <div class="field"><label>Background image <span style="color:var(--faint);font-weight:400">(optional, wide)</span></label>
+      <div class="pick"><input class="input" id="g-hero" placeholder="No image"><button class="btn" id="g-hero-pick">Browse…</button></div></div>
+    <div class="field"><label>Logo image <span style="color:var(--faint);font-weight:400">(optional, transparent PNG; shown instead of the title)</span></label>
+      <div class="pick"><input class="input" id="g-logo" placeholder="No image"><button class="btn" id="g-logo-pick">Browse…</button></div>
+      <div class="hint" id="g-art-hint" style="display:none">Leave an image empty to use the detected one.</div></div>
+    <div class="row"><span class="grow"></span><button class="btn" id="g-cancel">Cancel</button><button class="btn primary" id="g-save">Add game</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const pending = new Map();
+let nextId = 1;
+window.__gsReply = (id, ok, value) => {
+  const p = pending.get(id); if (!p) return; pending.delete(id);
+  ok ? p.resolve(value) : p.reject(new Error(value));
+};
+function call(cmd, args = {}) {
+  return new Promise((resolve, reject) => {
+    const id = nextId++; pending.set(id, { resolve, reject });
+    window.ipc.postMessage(JSON.stringify({ id, cmd, args }));
+  });
+}
+function toast(msg, err = false) {
+  const t = $("toast"); t.textContent = msg; t.className = "toast show" + (err ? " err" : "");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.className = "toast", 3500);
+}
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const art = (id, kind) => { const g = (typeof library !== "undefined" && library) ? library.find((x) => x.id === id) : null;
+  return `/art/${encodeURIComponent(id)}/${kind}${g && g.art_rev ? "?v=" + g.art_rev : ""}`; };
+const fmtTime = (s) => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
+
+// ---------------------------------------------------------------- navigation
+let view = "home";
+document.querySelectorAll(".navbtn").forEach((b) => b.onclick = () => show(b.dataset.view));
+function show(v) {
+  view = v;
+  document.querySelectorAll(".navbtn").forEach((b) => b.classList.toggle("active", b.dataset.view === v));
+  document.querySelectorAll(".view").forEach((s) => s.classList.toggle("active", s.id === "view-" + v));
+  if (v === "library") loadLibrary();
+  if (v === "devices") loadDevices();
+  if (v === "settings") loadSettings();
+}
+window.__gsShown = () => { refresh(); if (view !== "home") show(view); };
+
+// ---------------------------------------------------------------- home
+const STATE_TEXT = { PreparingDisplay: "Preparing display", LaunchingGame: "Starting game", Streaming: "Streaming", Reconnecting: "Waiting for the TV", Stopping: "Stopping" };
+let overview = null, library = [];
+async function refresh() {
+  try { overview = await call("overview"); } catch (e) { return; }
+  const o = overview, s = o.session;
+  $("foot-host").textContent = o.host_name;
+  $("i-name").textContent = o.host_name; $("i-port").textContent = o.port; $("i-fp").textContent = o.fingerprint;
+  $("i-devices").textContent = o.paired_devices; $("i-codec").textContent = { auto: "Automatic", hevc: "HEVC", h264: "H.264" }[o.settings.codec] || o.settings.codec;
+  const pin = o.pending_pin;
+  $("pinbar").classList.toggle("show", !!pin);
+  if (pin) { $("pin").textContent = pin.pin; $("pin-device").textContent = pin.device || "the TV"; }
+  const pill = $("state-pill");
+  if (s) {
+    const st = STATE_TEXT[s.state] || s.state;
+    pill.textContent = st; pill.className = "pill " + (s.state === "Streaming" ? "live" : "busy");
+    $("foot-state").textContent = st + " · " + s.title;
+    $("now-title").textContent = s.title;
+    $("now-meta").textContent = `${st} on ${s.device || "TV"} · ${fmtTime(s.elapsed_s)}`;
+    $("now-bg").style.backgroundImage = `url("${art(s.game_id, "hero")}")`;
+    $("now-idle").style.display = "none"; $("now-stats").style.display = ""; $("now-actions").style.display = "";
+    const l = s.live || {};
+    const has = l.fps > 0 || l.mbps > 0;
+    $("s-fps").innerHTML = has ? Math.round(l.fps) : "–";
+    $("s-mbps").innerHTML = has ? `${l.mbps.toFixed(1)}<small>Mbit/s</small>` : "–";
+    $("s-enc").innerHTML = has ? `${l.encode_p50_ms.toFixed(1)} / ${l.encode_p99_ms.toFixed(1)}<small>ms</small>` : "–";
+    $("s-res").innerHTML = l.width ? `${l.height}p<small>${esc(l.codec)}</small>` : "–";
+    $("s-pads").textContent = has ? l.controllers : "–";
+    // The client's own numbers (CLIENT_STATS, newer apps only).
+    const c = s.client, ms = (us) => (us / 1000).toFixed(1);
+    $("client-stats").style.display = c ? "" : "none";
+    if (c) {
+      $("c-title").textContent = `On ${s.device || "the TV"}`;
+      $("c-fps").innerHTML = `${Math.round(c.shown_fps_x10 / 10)}<small>of ${Math.round(c.received_fps_x10 / 10)} received</small>`;
+      $("c-rtt").innerHTML = c.rtt_us != null ? `${ms(c.rtt_us)}<small>ms</small>` : "–";
+      $("c-dec").innerHTML = c.decode_avg_us != null ? `${ms(c.decode_avg_us)} / ${ms(c.decode_max_us ?? c.decode_avg_us)}<small>ms</small>` : "–";
+      $("c-dec-k").textContent = "Decode avg / max" + (c.output ? ` · ${{ yuv: "Graphics 60 fps", graphics: "Graphics", direct: "Direct", d3d11: "call time" }[c.output] || c.output}` : "");
+      $("c-lost").innerHTML = `${c.lost_frames}<small>${c.idr_requests ? c.idr_requests + " key requests" : ""}</small>`;
+      $("c-audio").innerHTML = c.audio_buffer_us != null ? `${Math.round(c.audio_buffer_us / 1000)}<small>ms${c.audio_underruns ? " · " + c.audio_underruns + " gaps" : ""}</small>` : "–";
+    }
+  } else {
+    pill.textContent = "Idle"; pill.className = "pill"; $("foot-state").textContent = "Idle · waiting for the TV";
+    $("now-title").textContent = "Nothing running"; $("now-meta").textContent = "";
+    $("now-bg").style.backgroundImage = "";
+    $("now-idle").style.display = ""; $("now-stats").style.display = "none"; $("now-actions").style.display = "none";
+    $("client-stats").style.display = "none";
+  }
+}
+$("stop-btn").onclick = async () => {
+  if (!confirm("Stop the game? Unsaved progress in the game may be lost.")) return;
+  try { await call("stop_session"); toast("Stopping the game…"); } catch (e) { toast(e.message, true); }
+};
+function renderRecent() {
+  const r = library.filter((g) => !g.hidden && g.has_cover).slice(0, 10);
+  $("recent").innerHTML = r.map((g) => `<div class="cover" title="${esc(g.title)}" style="background-image:url('${art(g.id, "cover")}')"></div>`).join("")
+    || `<div class="sub">No games with artwork yet.</div>`;
+}
+
+// ---------------------------------------------------------------- library
+const ICON_EYE = `<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
+const ICON_EYE_OFF = `<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>`;
+const ICON_EDIT = `<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>`;
+const ICON_DESKTOP = `<svg viewBox="0 0 48 48" class="pc"><rect x="6" y="7" width="36" height="26" rx="4" fill="#2A2F3A" stroke="#E8EAEF" stroke-width="3"/><path d="M24 33v7M16 41h16" stroke="#E8EAEF" stroke-width="3" stroke-linecap="round"/><path d="M19.5 14.5 24 25M28.5 14.5 24 25" stroke="#FF6B5A" stroke-width="3" stroke-linecap="round" fill="none"/></svg>`;
+const ICON_TRASH = `<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>`;
+async function loadLibrary() {
+  try { library = (await call("library")).games; } catch (e) { toast(e.message, true); return; }
+  renderLibrary(); renderRecent();
+}
+function renderLibrary() {
+  const q = $("search").value.trim().toLowerCase(), showHidden = $("show-hidden").checked;
+  const list = library.filter((g) => (showHidden || !g.hidden) && (!q || g.title.toLowerCase().includes(q)));
+  $("games").innerHTML = list.map((g) => {
+    const cover = g.has_cover ? `style="background-image:url('${art(g.id, "cover")}')"` : "";
+    const canHide = g.id !== "builtin:test-pattern";
+    return `<div class="game${g.hidden ? " hidden" : ""}" data-id="${esc(g.id)}">
+      <div class="cover" ${cover}>${g.has_cover ? "" : (g.id === "builtin:desktop" ? `<div class="pcwrap">${ICON_DESKTOP}<span>${esc(g.title)}</span></div>` : esc(g.title))}</div>
+      ${g.hidden ? `<span class="badge">Hidden</span>` : ""}
+      <div class="actions">
+        ${canHide ? `<button class="icon-btn" data-act="hide" title="${g.hidden ? "Show on the TV" : "Hide from the TV"}">${g.hidden ? ICON_EYE : ICON_EYE_OFF}</button>` : ""}
+        <button class="icon-btn" data-act="edit" title="Edit">${ICON_EDIT}</button>
+        ${g.manual ? `<button class="icon-btn" data-act="remove" title="Remove">${ICON_TRASH}</button>` : ""}
+      </div>
+      <div class="name" title="${esc(g.title)}">${esc(g.title)}</div>
+      <div class="src">${esc(g.source)}</div></div>`;
+  }).join("") + `<button class="add" id="add-card"><div><span>+</span>Add game</div></button>`;
+  $("add-card").onclick = openAdd;
+}
+$("search").oninput = renderLibrary; $("show-hidden").onchange = renderLibrary;
+$("games").onclick = async (ev) => {
+  const btn = ev.target.closest("[data-act]"); if (!btn) return;
+  const g = library.find((x) => x.id === btn.closest(".game").dataset.id); if (!g) return;
+  if (btn.dataset.act === "edit") { openEdit(g); return; }
+  try {
+    if (btn.dataset.act === "hide") { await call("set_hidden", { id: g.id, hidden: !g.hidden }); toast(g.hidden ? `${g.title} is shown on the TV again` : `${g.title} is hidden from the TV`); }
+    else { if (!confirm(`Remove ${g.title} from the library? The game itself is not touched.`)) return; await call("remove_game", { id: g.id }); toast(`${g.title} removed`); }
+    loadLibrary();
+  } catch (e) { toast(e.message, true); }
+};
+
+// add / edit game
+const FORM_IDS = ["g-exe", "g-title", "g-args", "g-workdir", "g-match", "g-cover", "g-hero", "g-logo"];
+let editing = null; // game being edited, null = adding
+function showForm(manual) {
+  document.querySelectorAll("#add-scrim .manual-only").forEach((e) => e.style.display = manual ? "" : "none");
+  $("g-title-hint").style.display = $("g-art-hint").style.display = manual ? "none" : "";
+  $("add-scrim").classList.add("show");
+}
+function openAdd() {
+  editing = null; FORM_IDS.forEach((i) => $(i).value = "");
+  $("g-heading").textContent = "Add a game"; $("g-save").textContent = "Add game"; $("g-title").placeholder = "My Game";
+  showForm(true);
+}
+function openEdit(g) {
+  editing = g; const e = g.edit || {};
+  const v = { "g-exe": e.exe, "g-title": e.title, "g-args": e.args, "g-workdir": e.workdir, "g-match": e.match_prefix, "g-cover": e.cover, "g-hero": e.hero, "g-logo": e.logo };
+  FORM_IDS.forEach((i) => $(i).value = v[i] || "");
+  $("g-heading").textContent = `Edit ${g.title}`; $("g-save").textContent = "Save";
+  $("g-title").placeholder = g.manual ? "My Game" : g.title;
+  showForm(g.manual);
+}
+const isSystemPath = (p) => /^[a-z]:\\windows\\/i.test(p);
+$("add-btn").onclick = openAdd;
+$("g-cancel").onclick = () => $("add-scrim").classList.remove("show");
+function exeChosen(path) {
+  $("g-exe").value = path;
+  // powershell.exe, cmd.exe and other system programs say nothing about the game.
+  if (isSystemPath(path)) return;
+  const parts = path.split("\\"); const folder = parts.slice(0, -1).join("\\");
+  if (!$("g-match").value) $("g-match").value = folder;
+  if (!$("g-title").value) {
+    const dir = parts.length > 1 ? parts[parts.length - 2] : "";
+    const file = parts[parts.length - 1].replace(/\.exe$/i, "");
+    $("g-title").value = /^(bin|binaries|win64|x64|game)$/i.test(dir) ? file : (dir || file);
+  }
+}
+async function pick(kind, target) {
+  try { const p = await call("pick_file", { kind }); if (p) kind === "exe" ? exeChosen(p) : ($(target).value = p); } catch (e) { toast(e.message, true); }
+}
+$("g-exe-pick").onclick = () => pick("exe");
+$("g-exe").onchange = () => exeChosen($("g-exe").value.trim());
+$("g-workdir").onchange = () => { const d = $("g-workdir").value.trim().replace(/\\+$/, "");
+  if (d && (!$("g-match").value || isSystemPath($("g-match").value + "\\"))) $("g-match").value = d;
+  if (d && !$("g-title").value) $("g-title").value = d.split("\\").pop(); };
+$("g-cover-pick").onclick = () => pick("image", "g-cover");
+$("g-hero-pick").onclick = () => pick("image", "g-hero");
+$("g-logo-pick").onclick = () => pick("image", "g-logo");
+$("g-save").onclick = async () => {
+  const args = { exe: $("g-exe").value, title: $("g-title").value, args: $("g-args").value, workdir: $("g-workdir").value, match_prefix: $("g-match").value, cover: $("g-cover").value, hero: $("g-hero").value, logo: $("g-logo").value };
+  try {
+    if (editing) { await call("edit_game", { ...args, id: editing.id }); toast(`Saved. The TV shows the change next time the library opens.`); }
+    else { await call("add_game", args); toast(`${args.title} added. It shows up on the TV next time the library opens.`); }
+    $("add-scrim").classList.remove("show"); loadLibrary();
+  } catch (e) { toast(e.message, true); }
+};
+
+// ---------------------------------------------------------------- devices
+async function loadDevices() {
+  let d; try { d = (await call("devices")).devices; } catch (e) { toast(e.message, true); return; }
+  $("devices").innerHTML = d.length ? d.map((x) => `<div class="card device">
+      <div class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+      <div class="grow"><div class="n">${esc(x.name)} ${x.in_session ? `<span class="pill live" style="margin-left:6px">Playing</span>` : ""}</div>
+      <div class="d">Paired ${new Date(x.paired_at * 1000).toLocaleDateString()} · key <span class="mono">${esc(x.short)}</span></div></div>
+      <button class="btn danger" data-fp="${esc(x.fingerprint)}" data-name="${esc(x.name)}">Remove</button></div>`).join("")
+    : `<div class="card empty">No TVs paired yet. Open Veylith on the TV and pick this PC; a PIN appears here.</div>`;
+}
+$("devices").onclick = async (ev) => {
+  const b = ev.target.closest("[data-fp]"); if (!b) return;
+  if (!confirm(`Remove ${b.dataset.name}? It is disconnected now and must pair again.`)) return;
+  try { await call("remove_device", { fingerprint: b.dataset.fp }); toast(`${b.dataset.name} removed`); loadDevices(); refresh(); } catch (e) { toast(e.message, true); }
+};
+
+// ---------------------------------------------------------------- settings
+let codec = "auto";
+$("codec").onclick = (ev) => { const b = ev.target.closest("button"); if (!b) return; codec = b.dataset.v; paintCodec(); };
+function paintCodec() { document.querySelectorAll("#codec button").forEach((b) => b.classList.toggle("on", b.dataset.v === codec)); }
+$("cap").oninput = () => $("cap-v").textContent = $("cap").value;
+async function loadSettings() {
+  try { overview = await call("overview"); } catch (e) { return; }
+  const s = overview.settings; codec = s.codec; paintCodec();
+  $("cap").value = Math.round(s.max_bitrate_kbps / 1000); $("cap-v").textContent = $("cap").value; $("pace").value = s.pace_mbps;
+  $("fec").value = String([0, 5, 10, 20].includes(s.fec_percent) ? s.fec_percent : 10);
+  $("audio-codec").value = s.audio_codec === "opus" ? "opus" : "pcm";
+  $("frame-pacing").value = s.frame_pacing === "event" ? "event" : "grid";
+  $("desktop").checked = !!s.desktop_in_library;
+  $("game-input").checked = s.game_input !== false;
+  $("remote-power").checked = s.remote_power === true;
+  try { $("autostart").checked = (await call("autostart_get")).enabled; } catch (e) {}
+}
+$("desktop").onchange = async () => {
+  const on = $("desktop").checked;
+  try { await call("save_settings", { desktop_in_library: on }); toast(on ? "Desktop is now in the library" : "Desktop removed from the library"); refresh(); }
+  catch (e) { toast(e.message, true); $("desktop").checked = !on; }
+};
+$("game-input").onchange = async () => {
+  const on = $("game-input").checked;
+  try { await call("save_settings", { game_input: on }); toast(on ? "Keyboard and mouse work in games" : "Keyboard and mouse only in Desktop sessions"); }
+  catch (e) { toast(e.message, true); $("game-input").checked = !on; }
+};
+$("remote-power").onchange = async () => {
+  const on = $("remote-power").checked;
+  try { await call("save_settings", { remote_power: on }); toast(on ? "Paired devices can shut down this PC" : "Shutting down from paired devices is off"); }
+  catch (e) { toast(e.message, true); $("remote-power").checked = !on; }
+};
+$("autostart").onchange = async () => {
+  try { const r = await call("autostart_set", { enabled: $("autostart").checked }); $("autostart").checked = r.enabled;
+    toast(r.enabled ? "Veylith starts when you sign in" : "Veylith no longer starts at sign-in"); }
+  catch (e) { toast(e.message, true); $("autostart").checked = !$("autostart").checked; }
+};
+$("save-settings").onclick = async () => {
+  try { await call("save_settings", { codec, max_bitrate_kbps: Number($("cap").value) * 1000, pace_mbps: Number($("pace").value),
+    fec_percent: Number($("fec").value), audio_codec: $("audio-codec").value, frame_pacing: $("frame-pacing").value }); toast("Saved. Applies to the next game."); refresh(); }
+  catch (e) { toast(e.message, true); }
+};
+
+// ---------------------------------------------------------------- start
+// Horizontal rows: a normal mouse wheel scrolls them sideways (no scrollbar to drag).
+$("recent").addEventListener("wheel", (e) => {
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); $("recent").scrollBy({ left: e.deltaY, behavior: "smooth" }); }
+}, { passive: false });
+refresh(); loadLibrary();
+setInterval(refresh, 1000);
+</script>
+</body>
+</html>

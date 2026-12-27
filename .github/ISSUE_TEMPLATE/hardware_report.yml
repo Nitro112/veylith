@@ -1,0 +1,47 @@
+name: Hardware report
+description: Tell us how Veylith runs on your GPU, TV or phone (it works, or it doesn't).
+labels: [hardware]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reports from hardware we can't test ourselves (NVIDIA and Intel GPUs, other TVs and phones) are very welcome.
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU and driver version
+      placeholder: "RTX 4070, GeForce 5xx.xx"
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: Client device and Android version
+      placeholder: "Chromecast with Google TV, Android 14"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Veylith version
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Overall
+      options: [Works well, Works with problems, Doesn't work]
+    validations:
+      required: true
+  - type: textarea
+    id: numbers
+    attributes:
+      label: Numbers
+      description: |
+        Stats overlay (fps, delay, bitrate), Settings → Find best video output results, and for GPUs the
+        `video encoder` line from host.log or the output of `veylith-host.exe encode-test --mode 1920x1080@60 --seconds 5 --bitrate 20`.
+      render: text
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else?

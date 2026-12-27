@@ -1,0 +1,10 @@
+[package]
+name = "veylith-protocol"
+description = "Wire format of the Veylith media channel (PROTOCOL.md)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+thiserror.workspace = true

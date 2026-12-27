@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Veylith TV banner (tools/branding/make_logo.py). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp" android:viewportWidth="320" android:viewportHeight="180">
+    <path android:fillColor="#0D0F13" android:pathData="M0,0h320v180h-320z" />
+    <group android:translateX="20" android:translateY="44" android:scaleX="0.95" android:scaleY="0.95">
+        <path android:fillColor="#15181E" android:pathData="M22,0 H74 A22,22 0 0 1 96,22 V74 A22,22 0 0 1 74,96 H22 A22,22 0 0 1 0,74 V22 A22,22 0 0 1 22,0 Z" />
+        <path android:strokeColor="#FF8A5C" android:strokeWidth="13" android:strokeLineCap="round"
+            android:pathData="M27,28 L48,70" />
+        <path android:strokeColor="#FF5B57" android:strokeWidth="13" android:strokeLineCap="round"
+            android:pathData="M69,28 L48,70" />
+        <path android:fillColor="#FFC29A"
+            android:pathData="M74.5,15 a5.5,5.5 0 1,0 11.0,0 a5.5,5.5 0 1,0 -11.0,0" />
+    </group>
+    <group android:translateX="124" android:translateY="70.316" android:scaleX="0.703" android:scaleY="0.703">
+        <path android:strokeColor="#E8EAEF" android:strokeWidth="7" android:strokeLineCap="round"
+            android:strokeLineJoin="round" android:pathData="M0,0 L16,56 L32,0" />
+        <path android:strokeColor="#E8EAEF" android:strokeWidth="7" android:strokeLineCap="round"
+            android:strokeLineJoin="round" android:pathData="M73,0 H45 V56 H73 M45,28 H67" />
+        <path android:strokeColor="#E8EAEF" android:strokeWidth="7" android:strokeLineCap="round"
+            android:strokeLineJoin="round" android:pathData="M86,0 L102,26 L118,0 M102,26 V56" />
+        <path android:strokeColor="#E8EAEF" android:strokeWidth="7" android:strokeLineCap="round"
+            android:strokeLineJoin="round" android:pathData="M131,0 V56 H157" />
+        <path android:strokeColor="#E8EAEF" android:strokeWidth="7" android:strokeLineCap="round"
+            android:strokeLineJoin="round" android:pathData="M170,0 V56" />
+        <path android:strokeColor="#E8EAEF" android:strokeWidth="7" android:strokeLineCap="round"
+            android:strokeLineJoin="round" android:pathData="M183,0 H215 M199,0 V56" />
+        <path android:strokeColor="#E8EAEF" android:strokeWidth="7" android:strokeLineCap="round"
+            android:strokeLineJoin="round" android:pathData="M228,0 V56 M256,0 V56 M228,28 H256" />
+    </group>
+</vector>

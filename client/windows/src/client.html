@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Veylith</title>
+<style>
+  :root {
+    --bg: #0d0f13; --panel: #15181e; --panel2: #1b1f27; --line: #262b35;
+    --text: #e8eaef; --muted: #8b93a3; --faint: #5d6575;
+    --accent: #ff5b57; --accent2: #ff8a5c; --led: #ffc29a; --ok: #3ccf91;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden;
+    font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; user-select: none; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  * { scrollbar-width: none; } ::-webkit-scrollbar { display: none; }
+  .btn { border: 1px solid var(--line); background: var(--panel2); border-radius: 10px; padding: 9px 18px; font-weight: 600; }
+  .btn:hover { border-color: #3a4150; }
+  .btn.primary { background: linear-gradient(90deg, var(--accent2), var(--accent)); border: 0; color: #fff; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.ghost { background: transparent; }
+  .input { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; outline: none; color: var(--text); font: inherit; }
+  .input:focus { border-color: #444c5c; }
+  .view { position: absolute; inset: 0; display: none; }
+  .view.on { display: flex; }
+  .glow { position: absolute; inset: auto -20% -50% -20%; height: 80%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255, 107, 90, .14), transparent); }
+
+  /* ---------------------------------------------------------------- splash */
+  #splash { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 26px; transition: opacity .45s ease, transform .45s ease; }
+  #splash.out { opacity: 0; transform: scale(1.04); pointer-events: none; }
+  #splash .mark { width: 132px; height: 132px; overflow: visible; }
+  #splash .tile { transform-origin: 48px 48px; animation: tile .55s cubic-bezier(.2, .9, .3, 1.2) both; }
+  #splash .stroke { stroke-dasharray: 48; stroke-dashoffset: 48; animation: draw .42s ease-out forwards; }
+  #splash .s1 { animation-delay: .32s; } #splash .s2 { animation-delay: .5s; }
+  #splash .led { transform-origin: 80px 15px; transform: scale(0); animation: led .4s .86s cubic-bezier(.2, .9, .3, 1.6) forwards, pulse 1.6s 1.3s ease-in-out infinite; }
+  #splash .halo { transform-origin: 80px 15px; opacity: 0; animation: halo 1.4s 1s ease-out forwards; }
+  #splash .word { width: 186px; height: 44px; overflow: visible; }
+  #splash .word path { opacity: 0; transform: translateY(14px); animation: rise .45s cubic-bezier(.2, .8, .3, 1) forwards; }
+  #splash .tag { color: var(--muted); letter-spacing: .02em; opacity: 0; animation: fade .6s 1.65s forwards; }
+  @keyframes tile { from { transform: scale(.6) rotate(-8deg); opacity: 0; } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes led { to { transform: scale(1); } }
+  @keyframes pulse { 50% { filter: drop-shadow(0 0 6px rgba(255, 194, 154, .9)); } }
+  @keyframes halo { 0% { opacity: .7; transform: scale(.5); } 100% { opacity: 0; transform: scale(5); } }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  @keyframes fade { to { opacity: 1; } }
+
+  /* ---------------------------------------------------------------- top bar */
+  .top { position: absolute; left: 0; right: 0; top: 0; height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 28px; z-index: 5; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .14em; font-size: 13px; }
+  .brand svg { width: 26px; height: 26px; }
+  .grow { flex: 1; }
+  .chip { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+
+  /* ---------------------------------------------------------------- hosts */
+  #hosts { flex-direction: column; align-items: center; justify-content: center; }
+  .center { width: min(720px, calc(100% - 48px)); display: flex; flex-direction: column; gap: 18px; position: relative; }
+  h1 { margin: 0; font-size: 30px; font-weight: 700; }
+  .sub { color: var(--muted); }
+  .hostlist { display: flex; flex-direction: column; gap: 10px; }
+  .host { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line);
+    text-align: left; transition: transform .12s, border-color .12s; }
+  .host:hover { border-color: #3a4150; transform: translateY(-1px); }
+  .host .ico { width: 46px; height: 46px; border-radius: 12px; background: var(--panel2); display: grid; place-items: center; flex: none; }
+  .host .ico svg { width: 26px; height: 26px; }
+  .host .n { font-weight: 650; font-size: 15px; } .host .d { color: var(--muted); font-size: 12px; }
+  .badge { font-size: 11px; font-weight: 700; letter-spacing: .06em; padding: 3px 9px; border-radius: 99px; background: rgba(60, 207, 145, .12); color: var(--ok); }
+  .badge.new { background: rgba(255, 138, 92, .12); color: var(--accent2); }
+  .manual { display: flex; gap: 8px; }
+  .manual .input { flex: 1; }
+  .searching { color: var(--faint); font-size: 12px; display: flex; align-items: center; gap: 8px; }
+  .spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent2); animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .x { border: 0; background: none; color: var(--faint); padding: 6px; border-radius: 8px; }
+  .x:hover { color: var(--text); background: var(--panel2); }
+
+  /* ---------------------------------------------------------------- pin */
+  #pin { flex-direction: column; align-items: center; justify-content: center; }
+  .digits { display: flex; gap: 12px; margin: 26px 0 10px; }
+  .digits span { width: 62px; height: 78px; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line);
+    display: grid; place-items: center; font: 600 38px/1 "Segoe UI Variable Display", "Segoe UI", sans-serif; position: relative; }
+  .digits span.cur { border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(255, 138, 92, .18); }
+  .digits span::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 10px; height: 3px; border-radius: 2px; background: var(--line); }
+  .digits span.filled::after { background: linear-gradient(90deg, var(--accent2), var(--accent)); }
+  .digits span:nth-child(3) { margin-right: 14px; }
+  .bar { width: 420px; height: 4px; border-radius: 2px; background: var(--panel2); overflow: hidden; margin-top: 14px; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); transform-origin: left; }
+  .msg { min-height: 22px; color: var(--muted); margin-top: 10px; text-align: center; }
+  .msg.err { color: var(--accent); }
+
+  /* ---------------------------------------------------------------- library */
+  #library { flex-direction: column; }
+  .hero { position: relative; height: 52%; min-height: 300px; flex: none; overflow: hidden; }
+  .hero .art { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; transition: opacity .5s ease; transform: scale(1.03); }
+  .hero .art.on { opacity: .85; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, var(--bg) 2%, rgba(13, 15, 19, .55) 45%, rgba(13, 15, 19, .25) 75%, rgba(13, 15, 19, .75)),
+    linear-gradient(90deg, rgba(13, 15, 19, .85), transparent 60%); }
+  .hero .info { position: absolute; left: 44px; bottom: 26px; right: 44px; z-index: 2; display: flex; flex-direction: column; gap: 12px; }
+  .hero .title { font-size: 44px; font-weight: 800; line-height: 1.05; max-width: 70%; text-shadow: 0 4px 30px rgba(0, 0, 0, .5); }
+  .hero .logoimg { max-height: 130px; max-width: 460px; object-fit: contain; object-position: left bottom; display: none; }
+  .hero .meta { color: var(--muted); display: flex; gap: 12px; align-items: center; }
+  .src { font-size: 11px; font-weight: 700; letter-spacing: .08em; padding: 3px 9px; border-radius: 6px; background: rgba(255, 255, 255, .08); color: var(--text); }
+  .play { align-self: flex-start; font-size: 16px; padding: 12px 30px; border-radius: 12px; }
+  .rowlabel { padding: 0 44px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .14em; margin: 6px 0 12px; }
+  .grid { flex: 1; overflow-y: auto; padding: 4px 44px 40px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; align-content: start; grid-auto-rows: max-content; min-height: 0; }
+  .tile { aspect-ratio: 2 / 3; cursor: pointer; min-width: 0; border-radius: 12px; background: var(--panel2) center / cover no-repeat; border: 1px solid var(--line); position: relative; overflow: hidden;
+    display: grid; place-items: center; text-align: center; padding: 12px; color: var(--muted); font-weight: 600; transition: transform .16s ease, box-shadow .16s, border-color .16s; }
+  .tile:hover, .tile.sel { transform: translateY(-4px) scale(1.03); box-shadow: 0 16px 34px rgba(0, 0, 0, .5); border-color: rgba(255, 138, 92, .8); }
+  .tile .pc { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--text); }
+  .tile .pc svg { width: 64px; height: 64px; }
+  .tile.desk { background: radial-gradient(circle at 50% 42%, rgba(255, 107, 90, .22), transparent 65%), var(--panel2); }
+
+  /* ---------------------------------------------------------------- overlay (launch / playing) */
+  #overlay { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px;
+    background: rgba(13, 15, 19, .92); backdrop-filter: blur(10px); }
+  #overlay.on { display: flex; }
+  #overlay .t { font-size: 34px; font-weight: 800; }
+  #overlay .s { color: var(--muted); }
+  #overlay .row { display: flex; gap: 10px; margin-top: 10px; }
+  .loader { width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--panel2); border-top-color: var(--accent2); border-right-color: var(--accent); animation: spin .9s linear infinite; }
+
+  /* ---------------------------------------------------------------- settings */
+  .scrim { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, .6); display: none; align-items: center; justify-content: center; }
+  .scrim.on { display: flex; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 24px 26px; width: 560px; display: flex; flex-direction: column; gap: 18px; }
+  .card h2 { margin: 0; font-size: 20px; }
+  .field label { display: block; font-weight: 600; margin-bottom: 7px; }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 5px; }
+  .seg { display: inline-flex; flex-wrap: wrap; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .seg button { border: 0; background: none; padding: 6px 14px; border-radius: 8px; color: var(--muted); font-weight: 600; }
+  .seg button.on { background: var(--panel2); color: var(--text); }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); opacity: 0; transition: all .2s; z-index: 60;
+    padding: 12px 18px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); max-width: 560px; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); } .toast.err { border-color: rgba(255, 91, 87, .6); }
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <svg class="mark" viewBox="0 0 96 96" aria-hidden="true">
+    <rect class="tile" width="96" height="96" rx="22" fill="#15181E"/>
+    <path class="stroke s1" d="M27,28 L48,70" stroke="#FF8A5C" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <path class="stroke s2" d="M69,28 L48,70" stroke="#FF5B57" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <circle class="halo" cx="80" cy="15" r="5.5" fill="none" stroke="#FFC29A" stroke-width="1.5"/>
+    <circle class="led" cx="80" cy="15" r="5.5" fill="#FFC29A"/>
+  </svg>
+  <svg class="word" viewBox="-4 -4 264 64" aria-label="VEYLITH">
+    <g stroke="#E8EAEF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path style="animation-delay:1.05s" d="M0,0 L16,56 L32,0"/>
+      <g transform="translate(45,0)"><path style="animation-delay:1.11s" d="M28,0 H0 V56 H28 M0,28 H22"/></g>
+      <g transform="translate(86,0)"><path style="animation-delay:1.17s" d="M0,0 L16,26 L32,0 M16,26 V56"/></g>
+      <g transform="translate(131,0)"><path style="animation-delay:1.23s" d="M0,0 V56 H26"/></g>
+      <g transform="translate(170,0)"><path style="animation-delay:1.29s" d="M0,0 V56"/></g>
+      <g transform="translate(183,0)"><path style="animation-delay:1.35s" d="M0,0 H32 M16,0 V56"/></g>
+      <g transform="translate(228,0)"><path style="animation-delay:1.41s" d="M0,0 V56 M28,0 V56 M0,28 H28"/></g>
+    </g>
+  </svg>
+  <div class="tag">Your PC. Your console.</div>
+</div>
+
+<!-- hosts -->
+<section class="view" id="hosts">
+  <div class="glow"></div>
+  <div class="top"><div class="brand"><svg viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#15181E"/><path d="M27,28 L48,70" stroke="#FF8A5C" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M69,28 L48,70" stroke="#FF5B57" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="80" cy="15" r="5.5" fill="#FFC29A"/></svg>VEYLITH</div>
+    <span class="grow"></span><button class="btn ghost" id="settings-open-1">Settings</button></div>
+  <div class="center">
+    <div><h1>Choose your PC</h1><div class="sub">PCs running the Veylith host on this network.</div></div>
+    <div class="hostlist" id="hostlist"></div>
+    <div class="searching"><span class="spin"></span>Looking for PCs on the network…</div>
+    <div class="manual"><input class="input" id="addr" placeholder="Or enter an address, e.g. 192.168.1.20"><button class="btn" id="addr-go">Connect</button></div>
+    <div class="msg" id="hosts-msg"></div>
+  </div>
+</section>
+
+<!-- pin -->
+<section class="view" id="pin">
+  <div class="glow"></div>
+  <h1>Pair with <span id="pin-host">your PC</span></h1>
+  <div class="sub">Enter the 6-digit PIN shown on the PC.</div>
+  <div class="digits" id="digits"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="bar"><i id="pin-bar"></i></div>
+  <div class="msg" id="pin-msg"></div>
+  <div style="display:flex;gap:10px;margin-top:8px"><button class="btn ghost" id="pin-cancel">Cancel</button></div>
+</section>
+
+<!-- library -->
+<section class="view" id="library">
+  <div class="top">
+    <div class="brand"><svg viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#15181E"/><path d="M27,28 L48,70" stroke="#FF8A5C" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M69,28 L48,70" stroke="#FF5B57" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="80" cy="15" r="5.5" fill="#FFC29A"/></svg>VEYLITH</div>
+    <button class="chip" id="host-chip" title="Shut down, restart or sleep this PC" style="cursor:pointer;border:0;font:inherit;color:inherit"><span class="dot"></span><span id="lib-host"></span></button>
+    <span class="grow"></span>
+    <button class="btn ghost" id="refresh" title="Look for newly installed games">Refresh</button>
+    <button class="btn ghost" id="settings-open-2">Settings</button>
+    <button class="btn ghost" id="disconnect">Disconnect</button>
+  </div>
+  <div class="hero">
+    <div class="art" id="art-a"></div><div class="art" id="art-b"></div>
+    <div class="info">
+      <img class="logoimg" id="hero-logo" alt="">
+      <div class="title" id="hero-title"></div>
+      <div class="meta"><span class="src" id="hero-src"></span><span id="hero-meta"></span></div>
+      <button class="btn primary play" id="play">▶&nbsp;&nbsp;Play</button>
+    </div>
+  </div>
+  <div class="rowlabel" id="rowlabel">YOUR LIBRARY</div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<div id="overlay">
+  <div class="loader" id="ov-loader"></div>
+  <div class="t" id="ov-title"></div>
+  <div class="s" id="ov-state"></div>
+  <div class="row" id="ov-buttons"></div>
+  <div class="s" id="ov-stats" style="font-size:13px;opacity:.75;margin-top:14px"></div>
+</div>
+
+<div class="scrim" id="settings">
+  <div class="card">
+    <h2>Settings</h2>
+    <div class="field"><label>Resolution</label><div class="seg" id="s-res"></div><div class="hint" id="s-res-hint"></div></div>
+    <div class="field"><label>Frame rate</label><div class="seg" id="s-fps"></div></div>
+    <div class="field"><label>Bitrate <span id="s-br-v" style="color:var(--muted);font-weight:400"></span></label><input type="range" id="s-br" min="5" max="150" step="5">
+      <div class="hint">Higher is sharper; lower is safer on Wi-Fi. 30–50 Mbit/s suits most wired networks.</div></div>
+    <div class="field"><label>Automatic bitrate</label><div class="seg" id="s-abr"></div>
+      <div class="hint">On: the bitrate above is the maximum; the PC lowers it while the network loses frames and raises it again when the network is clear.</div></div>
+    <div class="field"><label>Video codec</label><div class="seg" id="s-codec"></div>
+      <div class="hint">H.264 is the lightest to decode. Try it if the stream stutters on a slower PC. Takes effect on the next connection.</div>
+      <div class="hint" id="s-codec-why"></div></div>
+    <div class="field"><label>Sound plays on</label><div class="seg" id="s-audio"></div></div>
+    <div class="field"><label>Stream window</label><div class="seg" id="s-fs"></div>
+      <div class="hint">In the stream: F11 switches full screen, closing the window stops the game.</div></div>
+    <div class="hint" id="s-live" style="display:none">Bitrate and sound change the running game at once; the rest applies the next time you start a game.</div>
+    <div style="display:flex;justify-content:flex-end"><button class="btn primary" id="settings-close">Done</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pending = new Map(); let nextId = 1;
+window.__vlReply = (id, ok, v) => { const p = pending.get(id); if (!p) return; pending.delete(id); ok ? p.resolve(v) : p.reject(new Error(v)); };
+function call(cmd, args = {}) {
+  return new Promise((resolve, reject) => { const id = nextId++; pending.set(id, { resolve, reject }); window.ipc.postMessage(JSON.stringify({ id, cmd, args })); });
+}
+function toast(m, err = false) { const t = $("toast"); t.textContent = m; t.className = "toast on" + (err ? " err" : ""); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = "toast", 4200); }
+function show(view) { document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === view)); current = view; if (view === "hosts") startDiscovery(); else stopDiscovery(); }
+const PC_ICON = `<svg viewBox="0 0 48 48"><rect x="6" y="7" width="36" height="26" rx="4" fill="#2A2F3A" stroke="#E8EAEF" stroke-width="3"/><path d="M24 33v7M16 41h16" stroke="#E8EAEF" stroke-width="3" stroke-linecap="round"/><path d="M19.5 14.5 24 25M28.5 14.5 24 25" stroke="#FF6B5A" stroke-width="3" stroke-linecap="round" fill="none"/></svg>`;
+
+let current = "", init = null, known = [], found = [], connected = null, games = [], selected = null, discoverTimer = null;
+
+// ------------------------------------------------------------------ hosts
+function renderHosts() {
+  const fps = new Set(known.map((k) => k.fingerprint.slice(0, 16)));
+  const rows = known.map((k) => {
+    const live = found.find((f) => f.fp_hint && k.fingerprint.startsWith(f.fp_hint));
+    const addr = live ? live.addr : k.addr;
+    return `<button class="host" data-addr="${esc(addr)}"><div class="ico">${PC_ICON}</div><div class="grow"><div class="n">${esc(k.name || addr)}</div>
+      <div class="d">${esc(addr)}${live ? " · online" : ""}</div></div>${!live && k.mac ? `<span class="badge new" data-wake="${esc(k.fingerprint)}" title="Wake this PC (Wake-on-LAN)">WAKE</span>` : ""}<span class="badge">PAIRED</span>
+      <span class="x" data-forget="${esc(k.fingerprint)}" title="Forget this PC">✕</span></button>`;
+  }).concat(found.filter((f) => !f.fp_hint || !fps.has(f.fp_hint)).map((f) =>
+    `<button class="host" data-addr="${esc(f.addr)}"><div class="ico">${PC_ICON}</div><div class="grow"><div class="n">${esc(f.name)}</div>
+      <div class="d">${esc(f.addr)}</div></div><span class="badge new">PAIR</span></button>`));
+  $("hostlist").innerHTML = rows.join("") || `<div class="sub" style="padding:8px 2px">No PCs yet.</div>`;
+}
+$("hostlist").onclick = async (e) => {
+  const f = e.target.closest("[data-forget]");
+  if (f) { e.stopPropagation(); await call("forget_host", { fingerprint: f.dataset.forget }); known = known.filter((k) => k.fingerprint !== f.dataset.forget); renderHosts(); return; }
+  const w = e.target.closest("[data-wake]");
+  if (w) {
+    e.stopPropagation();
+    try { await call("wake", { fingerprint: w.dataset.wake }); toast("Wake-up sent. The PC usually needs 10–30 s to start."); }
+    catch (err) { toast(err.message, true); }
+    return;
+  }
+  const h = e.target.closest(".host"); if (h) connect(h.dataset.addr);
+};
+$("addr-go").onclick = () => { const a = $("addr").value.trim(); if (a) connect(a); };
+$("addr").onkeydown = (e) => { if (e.key === "Enter") $("addr-go").onclick(); };
+async function poll() { try { found = (await call("discover")).found; renderHosts(); } catch (e) { } }
+function startDiscovery() { if (!discoverTimer) { poll(); discoverTimer = setInterval(poll, 1500); } }
+function stopDiscovery() { clearInterval(discoverTimer); discoverTimer = null; }
+
+async function connect(addr) {
+  $("hosts-msg").className = "msg"; $("hosts-msg").textContent = `Connecting to ${addr}…`;
+  try {
+    const r = await call("connect", { addr });
+    if (r.state === "pin") { openPin(addr, r.expires_in_s); return; }
+    onConnected(r);
+  } catch (e) { $("hosts-msg").className = "msg err"; $("hosts-msg").textContent = e.message; if (current !== "hosts") show("hosts"); }
+}
+async function onConnected(r) {
+  connected = r; $("hosts-msg").textContent = "";
+  known = (await call("init")).hosts;
+  $("lib-host").textContent = r.host_name;
+  show("library"); await loadLibrary();
+}
+
+// ------------------------------------------------------------------ pin
+let pinDigits = "", pinEnd = 0, pinTimer = null, pinBusy = false;
+function openPin(addr, secs) {
+  pinDigits = ""; pinBusy = false; $("pin-host").textContent = addr; $("pin-msg").className = "msg"; $("pin-msg").textContent = "";
+  pinEnd = Date.now() + secs * 1000; show("pin"); renderPin();
+  clearInterval(pinTimer);
+  pinTimer = setInterval(() => {
+    const left = Math.max(0, pinEnd - Date.now());
+    $("pin-bar").style.transform = `scaleX(${left / (secs * 1000)})`;
+    if (left === 0) { clearInterval(pinTimer); $("pin-msg").className = "msg err"; $("pin-msg").textContent = "The PIN expired. Cancel and connect again for a new one."; }
+  }, 100);
+}
+function renderPin() { [...$("digits").children].forEach((s, i) => { s.textContent = pinDigits[i] || ""; s.className = (i < pinDigits.length ? "filled" : "") + (i === pinDigits.length ? " cur" : ""); }); }
+document.addEventListener("keydown", async (e) => {
+  if (current !== "pin" || pinBusy) return;
+  if (/^[0-9]$/.test(e.key) && pinDigits.length < 6) { pinDigits += e.key; renderPin(); }
+  else if (e.key === "Backspace") { pinDigits = pinDigits.slice(0, -1); renderPin(); }
+  else if (e.key === "Escape") { $("pin-cancel").onclick(); return; }
+  if (pinDigits.length === 6) {
+    pinBusy = true; $("pin-msg").className = "msg"; $("pin-msg").textContent = "Verifying…";
+    try { const r = await call("pair", { pin: pinDigits }); clearInterval(pinTimer); toast("Paired. This PC can now stream from it."); onConnected(r); }
+    catch (err) { $("pin-msg").className = "msg err"; $("pin-msg").textContent = err.message; pinDigits = ""; renderPin(); setTimeout(() => show("hosts"), 2500); }
+  }
+});
+$("pin-cancel").onclick = () => { clearInterval(pinTimer); call("disconnect"); show("hosts"); };
+
+// ------------------------------------------------------------------ library
+const art = (g, kind) => `/art/${encodeURIComponent(g.id)}/${kind}?v=${encodeURIComponent(g.art_rev || "0")}`;
+async function loadLibrary() {
+  $("grid").innerHTML = ""; $("hero-title").textContent = "";
+  try { games = (await call("library")).games; }
+  catch (e) { toast(e.message, true); show("hosts"); return; }
+  $("rowlabel").textContent = `YOUR LIBRARY  ·  ${games.length} ${games.length === 1 ? "GAME" : "GAMES"}`;
+  $("grid").innerHTML = games.map((g, i) => {
+    if (g.id === "builtin:desktop" && !g.has_cover) return `<div class="tile desk" role="button" data-i="${i}"><div class="pc">${PC_ICON}<span>${esc(g.title)}</span></div></div>`;
+    return `<div class="tile" role="button" data-i="${i}" ${g.has_cover ? `style="background-image:url('${art(g, "cover")}')"` : ""}>${g.has_cover ? "" : esc(g.title)}</div>`;
+  }).join("");
+  if (games.length) select(0);
+}
+let heroFront = 0;
+function select(i) {
+  selected = games[i];
+  document.querySelectorAll(".tile").forEach((t) => t.classList.toggle("sel", +t.dataset.i === i));
+  const g = selected;
+  $("hero-title").textContent = g.title;
+  $("hero-src").textContent = { builtin: "BUILT-IN", steam: "STEAM", manual: "PC" }[g.source] || g.source.toUpperCase();
+  $("hero-meta").textContent = g.last_played ? "Played " + new Date(g.last_played * 1000).toLocaleDateString() : "";
+  const logo = $("hero-logo");
+  if (g.has_logo) { logo.onload = () => { logo.style.display = "block"; $("hero-title").style.display = "none"; }; logo.onerror = () => { logo.style.display = "none"; $("hero-title").style.display = ""; }; logo.src = art(g, "logo"); }
+  else { logo.style.display = "none"; $("hero-title").style.display = ""; }
+  const front = heroFront ? $("art-b") : $("art-a"), back = heroFront ? $("art-a") : $("art-b");
+  back.style.backgroundImage = g.has_hero ? `url('${art(g, "hero")}')` : "none";
+  back.classList.add("on"); front.classList.remove("on"); heroFront ^= 1;
+}
+$("grid").onmouseover = (e) => { const t = e.target.closest(".tile"); if (t && games[+t.dataset.i] !== selected) select(+t.dataset.i); };
+$("grid").onclick = (e) => { const t = e.target.closest(".tile"); if (t) { select(+t.dataset.i); launch(selected); } };
+$("play").onclick = () => selected && launch(selected);
+$("refresh").onclick = () => loadLibrary();
+function powerMenu() {
+  const name = (connected && connected.host_name) || "the PC";
+  const ask = (label, action, note) => overlay(`${label} ${name}?`, note,
+    [[label, "primary", () => power(action, label)], ["Cancel", "", closeOverlay]], false);
+  overlay(name, "A running game is closed first.", [
+    ["Shut down", "", () => ask("Shut down", "shutdown", "Unsaved work in other apps on the PC may hold it up.")],
+    ["Restart", "", () => ask("Restart", "restart", "Unsaved work in other apps on the PC may hold it up.")],
+    ["Sleep", "", () => ask("Sleep", "sleep", "Wake it later with WAKE in the PC list.")],
+    ["Cancel", "", closeOverlay]], false);
+}
+async function power(action, label) {
+  overlay(label, "Sending…", [], true);
+  try {
+    await call("power", { action });
+    closeOverlay(); connected = null; show("hosts");
+    toast(action === "sleep" ? "The PC is going to sleep." : action === "restart" ? "The PC is restarting." : "The PC is shutting down.");
+  } catch (e) { closeOverlay(); toast(e.message, true); }
+}
+$("host-chip").onclick = powerMenu;
+$("disconnect").onclick = () => { call("disconnect"); connected = null; show("hosts"); };
+
+// ------------------------------------------------------------------ launch / playing
+const STATE_TEXT = { PreparingDisplay: "Preparing the display…", LaunchingGame: "Starting the game…", Streaming: "Streaming", Reconnecting: "Reconnecting…", Stopping: "Stopping…" };
+let playing = null;
+function overlay(title, state, buttons, loading) {
+  $("overlay").classList.add("on"); $("ov-title").textContent = title; $("ov-state").textContent = state;
+  $("ov-loader").style.display = loading ? "" : "none";
+  $("ov-buttons").innerHTML = ""; for (const [label, cls, fn] of buttons) { const b = document.createElement("button"); b.className = "btn " + cls; b.textContent = label; b.onclick = fn; $("ov-buttons").appendChild(b); }
+}
+function closeOverlay() { $("overlay").classList.remove("on"); $("ov-stats").textContent = ""; }
+async function launch(g) {
+  playing = g;
+  overlay(g.title, "Starting…", [["Cancel", "", stopGame]], true);
+  mon = { count: 0, cur: 0 };
+  try { const r = await call("launch", { id: g.id }); setMon(r); playingMenu(); }
+  catch (e) { closeOverlay(); playing = null; toast(e.message, true); }
+}
+// Desktop sessions: the PC's monitors (left to right) and the one streamed; ADJUST monitor switches.
+let mon = { count: 0, cur: 0 };
+function setMon(e) { if (e && e.monitors) mon = { count: e.monitors, cur: e.monitor || 0 }; }
+async function pickMonitor(i, back) {
+  if (i >= mon.count) return;
+  try { await call("monitor", { index: i }); mon.cur = i; if (back) call("focus_stream"); else if ($("overlay").classList.contains("on")) playingMenu(); }
+  catch (e) { toast(e.message, true); }
+}
+function playingMenu() {
+  const hint = mon.count > 1 ? "  ·  Ctrl+Alt+1–" + mon.count + " switches the monitor" : "";
+  const buttons = [["Back to game", "primary", () => call("focus_stream")]];
+  if (mon.count > 1) for (let i = 0; i < mon.count; i++) buttons.push(["Monitor " + (i + 1) + (i === mon.cur ? " ✓" : ""), "", () => pickMonitor(i, true)]);
+  buttons.push(["Settings", "", openSettings], ["Stop game", "", stopGame]);
+  overlay(playing ? playing.title : "", "Playing in the stream window  ·  Ctrl+Alt+M opens this menu  ·  Ctrl+Alt frees the mouse" + hint, buttons, false);
+}
+async function stopGame() { overlay(playing ? playing.title : "", "Stopping…", [], true); try { await call("stop"); } catch (e) { } closeOverlay(); playing = null; }
+window.__vlEvent = (e) => {
+  if (e.type === "menu" && playing) playingMenu();
+  if (e.type === "session") setMon(e);
+  if (e.type === "monitor_key" && playing && e.index !== mon.cur) pickMonitor(e.index, false);
+  if (e.type === "notice") toast(e.message);
+  if (e.type === "stats" && playing) $("ov-stats").textContent = e.message;
+  if (e.type === "session" && playing && $("overlay").classList.contains("on") && STATE_TEXT[e.state] && e.state !== "Streaming") $("ov-state").textContent = STATE_TEXT[e.state];
+  if (e.type === "stream_closed") { closeOverlay(); if (e.message) toast(e.message, !/closed on the PC/.test(e.message)); playing = null; }
+  if (e.type === "disconnected") { closeOverlay(); playing = null; toast("Lost the connection to the PC.", true); show("hosts"); }
+};
+
+// ------------------------------------------------------------------ settings
+let settings = null;
+function seg(id, options, value, set) {
+  $(id).innerHTML = options.map(([v, l]) => `<button data-v="${esc(v)}" class="${String(v) === String(value) ? "on" : ""}">${esc(l)}</button>`).join("");
+  $(id).onclick = (e) => { const b = e.target.closest("button"); if (!b) return; set(b.dataset.v); renderSettings(); save(); };
+}
+function renderSettings() {
+  const d = init.display;
+  seg("s-res", [["native", `This display (${d.width}×${d.height})`], ["1080p", "1080p"], ["1440p", "1440p"], ["2160p", "4K"]], settings.resolution, (v) => settings.resolution = v);
+  $("s-res-hint").textContent = "The PC's game runs at this size; the stream window scales it to fit.";
+  const rates = [...new Set([30, 60, 120, d.hz].filter((r) => r <= d.hz))].sort((a, b) => a - b);
+  seg("s-fps", rates.map((r) => [r, `${r} fps`]), settings.fps, (v) => settings.fps = +v);
+  $("s-br").value = settings.bitrate_mbps; $("s-br-v").textContent = `${settings.bitrate_mbps} Mbit/s`;
+  seg("s-codec", [["auto", init.auto_h264_reason ? "Automatic (H.264)" : "Automatic"], ["h264", "H.264"], ["hevc", "HEVC"]], settings.codec || "auto", (v) => settings.codec = v);
+  $("s-codec-why").textContent = init.auto_h264_reason ? `Automatic uses H.264 here: ${init.auto_h264_reason}.` : "";
+  seg("s-abr", [["true", "On"], ["false", "Off"]], settings.auto_bitrate !== false, (v) => settings.auto_bitrate = v === "true");
+  seg("s-audio", [["tv", "This PC only"], ["both", "Both PCs"], ["pc", "The host PC only"]], settings.audio, (v) => settings.audio = v);
+  seg("s-fs", [["true", "Full screen"], ["false", "Window"]], settings.fullscreen, (v) => settings.fullscreen = v === "true");
+}
+$("s-br").oninput = () => { settings.bitrate_mbps = +$("s-br").value; $("s-br-v").textContent = `${settings.bitrate_mbps} Mbit/s`; };
+$("s-br").onchange = save;
+async function save() { try { await call("settings_set", settings); } catch (e) { toast(e.message, true); } }
+const openSettings = () => { renderSettings(); $("s-live").style.display = playing ? "" : "none"; $("settings").classList.add("on"); };
+$("settings-open-1").onclick = openSettings; $("settings-open-2").onclick = openSettings;
+$("settings-close").onclick = () => $("settings").classList.remove("on");
+$("settings").onclick = (e) => { if (e.target.id === "settings") $("settings").classList.remove("on"); };
+
+// ------------------------------------------------------------------ start
+(async () => {
+  const started = Date.now();
+  init = await call("init"); known = init.hosts; settings = init.settings;
+  show("hosts");
+  // Splash: at least the animation (~2 s), then reveal; reconnect to the last PC meanwhile.
+  const last = known[0];
+  const auto = last ? call("connect", { addr: last.addr }).catch(() => null) : Promise.resolve(null);
+  const wait = Math.max(0, 2300 - (Date.now() - started));
+  setTimeout(() => $("splash").classList.add("out"), wait);
+  const r = await auto;
+  if (r && r.state === "ready") {
+    await onConnected(r);
+    if (init.auto_launch) { const g = games.find((x) => x.id === init.auto_launch); if (g) launch(g); else toast("auto launch: no such game", true); }
+  }
+  else if (r && r.state === "pin") openPin(last.addr, r.expires_in_s);
+  setTimeout(() => $("splash").remove(), wait + 600);
+})();
+</script>
+</body>
+</html>

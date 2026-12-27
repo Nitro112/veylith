@@ -1,0 +1,54 @@
+[package]
+name = "veylith-client"
+description = "Veylith PC client: stream games from a Veylith host to another Windows PC"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "veylith"
+path = "src/main.rs"
+
+[dependencies]
+veylith-protocol = { path = "../../crates/protocol" }
+veylith-audio = { path = "../../crates/audio" }
+veylith-session-security = { path = "../../crates/session-security" }
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+base64 = "0.22"
+wry = "0.58"
+tao = "0.38"
+
+[dependencies.windows]
+workspace = true
+features = [
+    "Win32_Foundation",
+    "Win32_NetworkManagement_Dns",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Variant",
+    "Win32_System_Threading",
+    "Win32_Security",
+    "Win32_Media_MediaFoundation",
+    "Win32_Media_Audio",
+    "Win32_Media_KernelStreaming",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_UI_Input_XboxController",
+    "Win32_System_Registry",
+    "Win32_System_Com_Urlmon",
+    "Win32_UI_Shell",
+]
+
+[build-dependencies]
+embed-resource = "3"

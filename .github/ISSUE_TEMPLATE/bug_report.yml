@@ -1,0 +1,63 @@
+name: Bug report
+description: Something doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Security problems: please use **Security → Report a vulnerability** instead of an issue.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start a game from the TV
+        2. ...
+  - type: input
+    id: version
+    attributes:
+      label: Veylith version
+      description: Host (tray menu / dashboard) and app (Settings screen).
+      placeholder: "host 0.3.8, app 0.3.8"
+    validations:
+      required: true
+  - type: input
+    id: pc
+    attributes:
+      label: PC
+      description: Windows version, GPU model and driver version.
+      placeholder: "Windows 11 24H2, RX 6800, Adrenalin 25.x"
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: Client device
+      description: TV / phone model and Android version, or the PC client.
+      placeholder: "Philips 55PUS8xxx, Android TV 11"
+    validations:
+      required: true
+  - type: dropdown
+    id: network
+    attributes:
+      label: Network
+      options: [Both wired, PC wired / client on Wi-Fi, Both on Wi-Fi, Remote (VPN / Tailscale), Other]
+  - type: input
+    id: output
+    attributes:
+      label: Video output and codec
+      description: From the app's Settings (Android TV) or the stats overlay.
+      placeholder: "Graphics 60 fps, HEVC"
+  - type: textarea
+    id: log
+    attributes:
+      label: Host log
+      description: The part of `%LOCALAPPDATA%\Veylith\host.log` around the problem.
+      render: text

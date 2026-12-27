@@ -1,0 +1,31 @@
+/target
+*.bmp
+/run/
+local.properties
+.gradle/
+build/
+.idea/
+*.iml
+# never commit keys, pairing data or build outputs
+*.pem
+*.key
+*.jks
+*.keystore
+paired.json
+*.apk
+*.dmp
+.claude/settings.local.json
+/dist/
+
+# installer wizard images (Inno Setup needs BMP)
+!tools/installer/*.bmp
+
+# internal working notes (kept locally, not published)
+/CLAUDE.md
+/GOAL.md
+/PROGRESS.md
+/DECISIONS.md
+/PERFORMANCE.md
+/ROADMAP.md
+/RESEARCH-LATENCY.md
+/ARCHITECTURE.md

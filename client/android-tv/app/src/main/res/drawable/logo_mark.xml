@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Veylith mark without tile (tools/branding/make_logo.py). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+    <path android:strokeColor="#FF8A5C" android:strokeWidth="13" android:strokeLineCap="round"
+        android:pathData="M27,28 L48,70" />
+    <path android:strokeColor="#FF5B57" android:strokeWidth="13" android:strokeLineCap="round"
+        android:pathData="M69,28 L48,70" />
+    <path android:fillColor="#FFC29A"
+        android:pathData="M74.5,15 a5.5,5.5 0 1,0 11.0,0 a5.5,5.5 0 1,0 -11.0,0" />
+</vector>

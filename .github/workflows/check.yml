@@ -1,0 +1,41 @@
+# Builds everything and runs the tests. Manual while the repository is private (GitHub Actions minutes are
+# limited there); add `push:` and `pull_request:` triggers when it is public (free on standard runners).
+name: Check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    name: Host, PC client, installer (Windows)
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --workspace --locked
+      - name: Test
+        run: cargo test --workspace --locked
+      - name: Installer (Inno Setup, preinstalled on the image)
+        shell: pwsh
+        run: |
+          $env:VEYLITH_PAYLOAD_DIR = "$env:GITHUB_WORKSPACE\target\no-payload"
+          cargo build --release --locked -p veylith-host -p veylith-test-pattern -p veylith-setup
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q /DAppVersion=0.0.0 "/DSrc=$env:GITHUB_WORKSPACE\target\release" tools\installer\veylith.iss
+
+  android:
+    name: Android app
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client/android-tv
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build and test
+        run: bash ./gradlew assembleRelease testDebugUnitTest

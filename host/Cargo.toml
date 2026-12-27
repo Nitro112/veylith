@@ -1,0 +1,61 @@
+[package]
+name = "veylith-host"
+description = "Windows host for headless remote gaming"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "veylith-host"
+path = "src/main.rs"
+
+[dependencies]
+veylith-display = { path = "../crates/display" }
+veylith-capture = { path = "../crates/capture" }
+veylith-encoder = { path = "../crates/encoder" }
+veylith-protocol = { path = "../crates/protocol" }
+veylith-input = { path = "../crates/input" }
+veylith-audio = { path = "../crates/audio" }
+veylith-game-library = { path = "../crates/game-library" }
+veylith-session-security = { path = "../crates/session-security" }
+serde_json.workspace = true
+base64 = "0.22"
+# Native dashboard window: WebView2 (Edge) via wry, window/event loop via tao.
+wry = "0.58"
+tao = "0.38"
+rfd = "0.18"
+serde = { workspace = true }
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dependencies.windows]
+workspace = true
+features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Dwm",
+    "Win32_NetworkManagement_Dns",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_NetworkManagement_Ndis",
+    "Win32_Networking_WinSock",
+    "Win32_System_Console",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_JobObjects",
+    "Win32_System_Power",
+    "Win32_Security",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_UI_Accessibility",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Shell",
+    "Win32_UI_Input_XboxController",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Wdk_Graphics_Direct3D",
+    "Win32_Graphics_Dxgi",
+]
+
+[build-dependencies]
+embed-resource = "3"
