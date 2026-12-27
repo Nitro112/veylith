@@ -12,8 +12,8 @@ android {
         applicationId = "dev.veylith.tv"
         minSdk = 28
         targetSdk = 36
-        versionCode = 22
-        versionName = "0.3.8"
+        versionCode = 23
+        versionName = "0.3.9"
     }
 
     // Release signing: the Veylith release key when VEYLITH_KEYSTORE (path), VEYLITH_KEYSTORE_PASSWORD and

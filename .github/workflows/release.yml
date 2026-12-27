@@ -1,6 +1,8 @@
-# Release: push a tag "v<version>" (it must match Cargo.toml's version) to build and publish the release files:
-#   Veylith-Setup-<v>.exe (host installer wizard), Veylith-PC-Client-<v>.exe, Veylith-<v>.apk (sideloading),
-#   Veylith-<v>.aab (Android app bundle), SHA256SUMS.txt.
+# Release: push an annotated tag "v<version>" (it must match Cargo.toml's version; the tag message becomes the
+# release notes) to build and publish the release files:
+#   Veylith-Setup-<v>.exe (PC host installer wizard), Veylith-PC-Client-<v>.exe, Veylith-Android-<v>.apk
+#   (Android TV and phones), SHA256SUMS.txt. The Android app bundle (.aab) is kept as a workflow artifact only.
+# If the secret DISCORD_RELEASES_WEBHOOK is set, the release is announced in that Discord channel.
 # Run it by hand (Actions → Release → Run workflow) to build everything without publishing (files as artifacts).
 # The APK/AAB are signed with the Veylith release key from the repository secrets VEYLITH_KEYSTORE_B64,
 # VEYLITH_KEYSTORE_PASSWORD and VEYLITH_KEY_ALIAS.
@@ -69,8 +71,8 @@ jobs:
           rm -f "$VEYLITH_KEYSTORE"
           v=${{ needs.windows.outputs.version }}
           mkdir -p ../../out
-          cp app/build/outputs/apk/release/app-release.apk "../../out/Veylith-$v.apk"
-          cp app/build/outputs/bundle/release/app-release.aab "../../out/Veylith-$v.aab"
+          cp app/build/outputs/apk/release/app-release.apk "../../out/Veylith-Android-$v.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "../../out/Veylith-Android-$v.aab"
       - uses: actions/upload-artifact@v4
         with:
           name: android
@@ -86,13 +88,47 @@ jobs:
           merge-multiple: true
       - name: Checksums
         working-directory: files
-        run: sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+        run: sha256sum *.exe *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: release-files
           path: files/*
+      - uses: actions/checkout@v4
+        if: github.ref_type == 'tag'
+        with:
+          path: src
       - name: GitHub Release (tags only)
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" files/* --repo "${{ github.repository }}" --title "Veylith ${{ needs.windows.outputs.version }}" --generate-notes
+          TAG: ${{ github.ref_name }}
+        run: |
+          # actions/checkout leaves a lightweight copy of the tag: fetch the annotated tag for its message.
+          git -C src fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+          git -C src tag -l --format='%(contents)' "$TAG" > notes.md
+          [ -s notes.md ] || echo "Veylith ${TAG#v}" > notes.md
+          gh release create "$TAG" files/*.exe files/*.apk files/SHA256SUMS.txt --repo "${{ github.repository }}" \
+            --title "Veylith ${{ needs.windows.outputs.version }}" --notes-file notes.md
+      - name: Announce on Discord (tags only, if configured)
+        if: github.ref_type == 'tag'
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
+          VERSION: ${{ needs.windows.outputs.version }}
+          URL: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ github.ref_name }}
+        run: |
+          [ -n "$WEBHOOK" ] || { echo "DISCORD_RELEASES_WEBHOOK not set, skipping"; exit 0; }
+          body=$(jq -n --arg v "$VERSION" --arg url "$URL" --rawfile notes notes.md '{
+            username: "Veylith Releases",
+            embeds: [{
+              title: ("Veylith " + $v + " is out"),
+              url: $url,
+              color: 16735063,
+              description: (($notes | .[0:3500]) + "\n\n**Download:** " + $url),
+              fields: [
+                {name: "PC host", value: ("Veylith-Setup-" + $v + ".exe"), inline: true},
+                {name: "PC client", value: ("Veylith-PC-Client-" + $v + ".exe"), inline: true},
+                {name: "Android TV & phones", value: ("Veylith-Android-" + $v + ".apk"), inline: true}
+              ]
+            }]
+          }')
+          curl -fsS -H "Content-Type: application/json" -d "$body" "$WEBHOOK"

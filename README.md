@@ -153,7 +153,8 @@ Get the latest files from the [Releases](../../releases) page:
   it downloads the official installer, checks its fingerprint and runs it (that installer asks for
   administrator permission itself). Running a newer setup updates Veylith in place and keeps your pairings
   and settings. Remove it under *Settings → Apps → Installed apps*.
-- **Veylith-x.y.z.apk** is the app for Android TV and phones (install steps below).
+- **Veylith-PC-Client-x.y.z.exe** plays on another Windows PC (a laptop, say): run it and choose to install it.
+- **Veylith-Android-x.y.z.apk** is the app for Android TV, Google TV and phones (one app for all; install steps below).
 
 The files are not code-signed yet: Windows SmartScreen may warn (*More info → Run anyway*),
 and Android asks you to allow installing apps from this source.
@@ -223,7 +224,7 @@ can install it on your own devices but not publish it. On macOS/Linux use `./gra
 ### 3. Package (optional)
 
 ```powershell
-.\tools\release.ps1     # dist\Veylith-Setup-<version>.exe, dist\Veylith-<version>.apk, PC client
+.\tools\release.ps1     # dist\Veylith-Setup-<version>.exe, dist\Veylith-Android-<version>.apk, PC client
 ```
 
 The setup wizard is built with [Inno Setup 6](https://jrsoftware.org/isdl.php) (`tools\installer\veylith.iss`);

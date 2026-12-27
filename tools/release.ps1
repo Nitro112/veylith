@@ -1,6 +1,6 @@
 # Builds the release files into dist\:
 #   Veylith-Setup-<version>.exe   host installer: Inno Setup wizard (tools\installer\veylith.iss), per-user
-#   Veylith-<version>.apk         Android TV / phone client
+#   Veylith-Android-<version>.apk Android TV / phone client
 #   Veylith-PC-Client-<version>.exe  Windows PC client (single exe, needs the WebView2 runtime)
 # Usage (from the repository root):  .\tools\release.ps1
 # Builds into target\dist (its own target dir), so a host running from target\release keeps running.
@@ -43,7 +43,7 @@ Pop-Location
 if ($gradle) { throw "Android build failed" }
 
 New-Item -ItemType Directory -Force dist | Out-Null
-Copy-Item client\android-tv\app\build\outputs\apk\release\app-release.apk "dist\Veylith-$version.apk" -Force
+Copy-Item client\android-tv\app\build\outputs\apk\release\app-release.apk "dist\Veylith-Android-$version.apk" -Force
 Copy-Item target\dist\release\veylith.exe "dist\Veylith-PC-Client-$version.exe" -Force
 Get-ChildItem dist -File -Filter "*$version*" | ForEach-Object {
     $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
